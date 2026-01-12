@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://tommdojiesbq"]
+
+[ext_resource type="Script" uid="uid://lobiuwjwpmc4" path="res://scripts/interact_area.gd" id="1_q06jp"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hlngw"]
+radius = 14.0
+
+[node name="InteractArea" type="Area2D" node_paths=PackedStringArray("interact_hitbox")]
+script = ExtResource("1_q06jp")
+interact_hitbox = NodePath("CollisionShape2D")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_hlngw")

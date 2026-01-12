@@ -1,0 +1,103 @@
+[gd_scene load_steps=12 format=3 uid="uid://yqyht38qek6g"]
+
+[ext_resource type="Script" uid="uid://dim61hs6e1ewg" path="res://scripts/npc.gd" id="1_abqhh"]
+[ext_resource type="Texture2D" uid="uid://4banettnr43f" path="res://icon.svg" id="1_nh2m4"]
+[ext_resource type="Script" uid="uid://dphkdi22voi2v" path="res://scripts/states/state_machine.gd" id="3_0tygy"]
+[ext_resource type="Script" uid="uid://bkkboxul48u2o" path="res://scripts/states/base_state.gd" id="3_rv78h"]
+[ext_resource type="Script" uid="uid://dtsqj6e6j2hbn" path="res://scripts/states/curious_state.gd" id="4_hwkja"]
+[ext_resource type="Script" uid="uid://dc5jquach6wma" path="res://scripts/states/search_state.gd" id="5_0tygy"]
+[ext_resource type="Script" uid="uid://raibfje11eac" path="res://scripts/states/find_state.gd" id="6_sptji"]
+[ext_resource type="Script" uid="uid://1qkvjl00t8k5" path="res://scripts/states/deactivated_state.gd" id="7_v4e37"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_abqhh"]
+radius = 19.0
+height = 38.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rv78h"]
+radius = 249.28899
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7n8xq"]
+radius = 462.9122
+
+[node name="NPC" type="CharacterBody2D"]
+script = ExtResource("1_abqhh")
+points = Array[Vector2]([Vector2(0, 0), Vector2(300, 0), Vector2(300, 300), Vector2(0, 300)])
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, 9)
+shape = SubResource("CapsuleShape2D_abqhh")
+
+[node name="AreaTrackers" type="Node2D" parent="."]
+unique_name_in_owner = true
+scale = Vector2(0.7, 0.7)
+
+[node name="NearRadius" type="Area2D" parent="AreaTrackers"]
+unique_name_in_owner = true
+rotation = -1.5707964
+scale = Vector2(0.7, 0.7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaTrackers/NearRadius"]
+shape = SubResource("CircleShape2D_rv78h")
+
+[node name="FarRadius" type="Area2D" parent="AreaTrackers"]
+unique_name_in_owner = true
+rotation = -1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaTrackers/FarRadius"]
+shape = SubResource("CircleShape2D_7n8xq")
+
+[node name="LineOfSight" type="Area2D" parent="AreaTrackers"]
+unique_name_in_owner = true
+rotation = -1.5707964
+scale = Vector2(0.6, 0.6)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="AreaTrackers/LineOfSight"]
+polygon = PackedVector2Array(-364, 145, -317, 232, -262, 296, -185, 348, -103, 377, -62, 387, 5, 393, 81, 386, 177, 364, 241, 324, 285, 283, 333, 211, 365, 138, 0, 2)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -14)
+scale = Vector2(0.3, 0.52)
+texture = ExtResource("1_nh2m4")
+
+[node name="NavAgent" type="NavigationAgent2D" parent="."]
+unique_name_in_owner = true
+debug_enabled = true
+debug_path_custom_color = Color(1, 0, 0, 1)
+debug_path_custom_point_size = 2.45
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("npc", "initial_state")]
+script = ExtResource("3_0tygy")
+npc = NodePath("..")
+initial_state = NodePath("BaseState")
+
+[node name="BaseState" type="Node" parent="StateMachine" node_paths=PackedStringArray("npc")]
+script = ExtResource("3_rv78h")
+npc = NodePath("../..")
+
+[node name="CuriousState" type="Node" parent="StateMachine" node_paths=PackedStringArray("npc")]
+script = ExtResource("4_hwkja")
+state = 1
+npc = NodePath("../..")
+
+[node name="SearchState" type="Node" parent="StateMachine" node_paths=PackedStringArray("npc")]
+script = ExtResource("5_0tygy")
+state = 2
+npc = NodePath("../..")
+
+[node name="FindState" type="Node" parent="StateMachine" node_paths=PackedStringArray("npc")]
+script = ExtResource("6_sptji")
+state = 3
+npc = NodePath("../..")
+
+[node name="DeactivatedState" type="Node" parent="StateMachine" node_paths=PackedStringArray("npc")]
+script = ExtResource("7_v4e37")
+state = 4
+npc = NodePath("../..")
+
+[connection signal="body_entered" from="AreaTrackers/NearRadius" to="." method="_on_near_radius_body_entered"]
+[connection signal="body_exited" from="AreaTrackers/NearRadius" to="." method="_on_near_radius_body_exited"]
+[connection signal="body_entered" from="AreaTrackers/FarRadius" to="." method="_on_far_radius_body_entered"]
+[connection signal="body_exited" from="AreaTrackers/FarRadius" to="." method="_on_far_radius_body_exited"]
+[connection signal="body_entered" from="AreaTrackers/LineOfSight" to="." method="_on_line_of_sight_body_entered"]
+[connection signal="body_exited" from="AreaTrackers/LineOfSight" to="." method="_on_line_of_sight_body_exited"]
